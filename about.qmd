@@ -23,7 +23,7 @@ Market data poses a related problem: weak signals, many plausible explanations, 
 ## Competitions
 
 - Kaggle, *Predicting Optimal Fertilizers*: 33rd of 2,648 teams (top 1.25%). [Profile](https://www.kaggle.com/dastro64sq/competitions)
-- Chess: USCF Class A, rated 1911
+- Chess: USCF Class A, rated 1911. [US Chess profile](https://ratings.uschess.org/player/16280074)
 
 ## Contact
 

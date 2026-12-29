@@ -2,6 +2,8 @@
 
 Source of [ashishdastro.github.io](https://ashishdastro.github.io), built with [Quarto](https://quarto.org) 1.11.
 
+Ashish Mishra: [LinkedIn](https://linkedin.com/in/ashishdastro) · [Google Scholar](https://scholar.google.com/citations?user=OjJ7OEIAAAAJ&hl=en) · [US Chess](https://ratings.uschess.org/player/16280074)
+
 ```bash
 quarto preview                      # local preview
 pip install -r scripts/requirements.txt
