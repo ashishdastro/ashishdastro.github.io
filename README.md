@@ -17,3 +17,6 @@ python scripts/figures.py           # redraws every figure from data/
 | `hermite_*.csv` | `scripts/hermite_limits.py` |
 
 Fonts (Source Serif 4, Source Sans 3) and KaTeX are included with their licences in `assets/`.
+
+The rendered pages (`*.html`, `site_libs/`) are committed for now, so the site also publishes when GitHub Pages is set to
+serve the `main` branch. Once the Pages source is "GitHub Actions", delete them; the workflow builds the site.
