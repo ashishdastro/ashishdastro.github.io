@@ -1,0 +1,19 @@
+# ashishdastro.github.io
+
+Source of [ashishdastro.github.io](https://ashishdastro.github.io), built with [Quarto](https://quarto.org) 1.11.
+
+```bash
+quarto preview                      # local preview
+pip install -r scripts/requirements.txt
+python scripts/hermite_limits.py    # theory for the pricing article
+python scripts/figures.py           # redraws every figure from data/
+```
+
+| File in `data/` | Source |
+|---|---|
+| `pricing_benchmark.csv` | `run_benchmark.py --repeats 100` in quant-ml-derivatives-pricing, commit 9a3f0d7 |
+| `equity_*.csv` | `results/factors` and `results/holdout_corrected` in equity-factor-research, commit acf2d45 |
+| `regime_intervals.csv` | `scripts/regime_intervals.py`, using market-regime-detection-ml, commit 0965af7 |
+| `hermite_*.csv` | `scripts/hermite_limits.py` |
+
+Fonts (Source Serif 4, Source Sans 3) and KaTeX are included with their licences in `assets/`.

@@ -1,0 +1,75 @@
+---
+title: "Research"
+description: "Studies in systematic trading, computational finance and regime modeling, each with public code."
+page-layout: full
+---
+
+::: {.standfirst}
+Each study starts from a question that the data could answer either way. Code and results are public, and null results are reported as such.
+:::
+
+:::: {.study}
+::: {.words}
+## Equity factors after costs and multiple testing
+
+[Systematic trading. Complete; article in preparation.]{.meta}
+
+[Do momentum, low volatility and short-term reversal predict US stock returns once survivorship bias, look-ahead bias, trading costs and multiple testing are handled?]{.question}
+
+[Report (PDF)](https://github.com/ashishdastro/equity-factor-research/blob/main/report/factor_research_report.pdf) · [Code](https://github.com/ashishdastro/equity-factor-research)
+:::
+::: {.words}
+Methods
+:   Rank information coefficients, Newey-West errors, Holm and Benjamini-Hochberg corrections, stationary bootstrap, walk-forward weighting
+
+Findings
+:   No signal is significant in 2017–2023 or in the 2024–2026 holdout. After costs, no long-only portfolio reliably beat an equal-weighted holding of all members. On published portfolios from 1963 to 2017, momentum is significant before costs but not after them.
+
+Main limitation
+:   Seven development years can only detect a mean correlation of about 0.05 to 0.07.
+:::
+::::
+
+:::: {.study}
+::: {.words}
+## Polynomial control variates for option pricing
+
+[Computational finance. Complete.]{.meta}
+
+[How much variance can a learned control variate remove, and is it worth the compute?]{.question}
+
+[Article](derivatives-pricing/index.qmd) · [Code](https://github.com/ashishdastro/quant-ml-derivatives-pricing)
+:::
+::: {.words}
+Methods
+:   Risk-neutral pricing, control variates, cross-fitting, Hermite expansion, Gauss-Hermite quadrature
+
+Findings
+:   Variance falls 139 times at 5,000 paths, close to the theoretical limit of 134 for a degree-5 polynomial. Runtime rises about 246 times, so the method loses to naive Monte Carlo on this problem.
+
+Main limitation
+:   A one-dimensional European call has a closed form. Path-dependent and multi-asset payoffs are the real test.
+:::
+::::
+
+:::: {.study}
+::: {.words}
+## Statistical jump models for market regimes
+
+[Time series. Results complete; article in preparation.]{.meta}
+
+[Does an explicit penalty on switching produce regimes that are more useful to trade?]{.question}
+
+[Results](https://github.com/ashishdastro/market-regime-detection-ml/blob/main/paper/results.md) · [Code](https://github.com/ashishdastro/market-regime-detection-ml)
+:::
+::: {.words}
+Methods
+:   Dynamic programming, Gaussian hidden Markov models with causal filtering, walk-forward evaluation, block bootstrap
+
+Findings
+:   Switching falls 42% to 59% against K-Means. On Bitcoin the hidden Markov model reached a Sharpe ratio of 1.22 and the jump model 1.20, against 1.05 for buy-and-hold. The 95% intervals for both gains include zero. On SPY and QQQ both models trailed buy-and-hold.
+
+Main limitation
+:   The switching penalty was fixed at one value and not tuned, so sensitivity to it is still to be reported.
+:::
+::::

@@ -1,9 +1,0 @@
-.eyebrow { font-size: 22px; }
-.hero h1 { font-size: clamp(58px, 8.73vw, 131px); }
-.proofBar { grid-template-columns: repeat(3, 1fr); }
-
-@media (max-width: 800px) {
-  .eyebrow { font-size: 18px; line-height: 1.4; }
-  .hero h1 { font-size: 15.3vw; }
-}
-

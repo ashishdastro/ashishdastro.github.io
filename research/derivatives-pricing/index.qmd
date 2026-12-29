@@ -1,0 +1,155 @@
+---
+title: "When is a 139× variance reduction not worth having?"
+subtitle: "Cross-fitted polynomial control variates for a European call"
+author: "Ashish Mishra"
+date: 2026-12-29
+description: "A cross-fitted polynomial control variate cuts Monte Carlo variance 139 times but loses at equal runtime. A Hermite expansion explains both the size and the limit of the gain."
+toc: true
+toc-title: "Contents"
+number-sections: false
+---
+
+## Abstract
+
+A polynomial regression, fitted to simulated payoffs and used as a control variate, reduces the variance of a Monte Carlo call price by a factor of 139 at 5,000 paths. The approximate 95% interval is 94 to 207. An expansion in Hermite polynomials gives the limit for a degree-5 polynomial in closed form: 134. The measured gain is therefore what theory predicts, not an effect of machine learning as such. The method also takes about 246 times as long as naive simulation. At equal runtime it is the worst of the three alternatives to naive Monte Carlo, and worse than naive itself.
+
+## Research question
+
+How much variance can a learned control variate remove from a Monte Carlo price, what sets the limit, and does the gain survive its computing cost?
+
+## Motivation
+
+Monte Carlo error falls as $N^{-1/2}$, so one more digit of accuracy costs 100 times as many paths. Variance reduction is the alternative. Regression-based controls are attractive because they need no payoff-specific insight, and related methods have strong theory behind them [@oates2017]. A European call under Black–Scholes [@blackscholes1973] is a useful first test because the exact answer is known.
+
+## Mathematical formulation
+
+Write $v=\sigma\sqrt T$ and $k=Ke^{-rT}$. Under the risk-neutral measure the discounted payoff is a function of one standard normal variable $Z$:
+
+$$
+Y=f(Z)=\left(S_0e^{vZ-v^2/2}-k\right)^+,\qquad C=\mathbb E[Y].
+$$
+
+For any $g$ with known mean, $Y-g(Z)+\mathbb E[g(Z)]$ is unbiased for $C$, with variance $\operatorname{Var}(Y-g(Z))$. The best $g$ in a given class is the one closest to $f$ in mean square.
+
+### The limit for polynomials
+
+The normalized Hermite polynomials $He_n/\sqrt{n!}$ are orthonormal under the normal distribution. The best polynomial of degree $m$ is the truncated expansion of $f$, so the largest possible variance reduction is
+
+$$
+R_m=\frac{\operatorname{Var}(Y)}{\operatorname{Var}(Y)-\sum_{n=1}^{m}c_n^2/n!},\qquad c_n=\mathbb E[f(Z)\,He_n(Z)].
+$$
+
+The coefficients have a closed form. Let $a=-d_2$ be the point where the option ends at the money, and define
+
+$$
+A_n=\mathbb E\!\left[S_0e^{vZ-v^2/2}\,\mathbf 1\{Z>a\}\,He_n(Z)\right].
+$$
+
+Since $He_n\varphi=-(He_{n-1}\varphi)'$, integrating by parts once gives $c_n=vA_{n-1}$. The boundary term vanishes because the payoff is zero at $a$. Integrating $A_n$ by parts leaves a boundary term, since the stock price at $a$ is worth $k$:
+
+$$
+A_n=k\,He_{n-1}(a)\,\varphi(a)+vA_{n-1},\qquad A_0=S_0\Phi(d_1).
+$$
+
+### Why higher degrees help slowly
+
+The boundary term comes from the kink in the payoff. It makes $c_n^2/n!$ decay like $n^{-5/2}$, up to oscillation, so the unexplained variance decays like $m^{-3/2}$. For a smooth payoff the decay would be faster than any power. Between degrees 100 and 400 the computed limit grows as $m^{1.51}$, in line with this argument.
+
+## Model assumptions
+
+The stock follows geometric Brownian motion with constant volatility and interest rate, pays no dividends, and the option is exercised only at maturity. The parameters are $S_0=K=100$, $T=1$, $r=0.05$ and $\sigma=0.2$, for which $C=10.4506$.
+
+## Methodology
+
+Four estimators use the same number of payoff evaluations.
+
+1. **Naive:** the mean of $Y$ over independent draws.
+2. **Antithetic:** pairs $Z$ and $-Z$.
+3. **Control variate:** the discounted stock price, whose mean is $S_0$, with an estimated coefficient [@glasserman2003, chap. 4].
+4. **Cross-fitted polynomial:** a degree-5 ridge regression of $Y$ on $Z$.
+
+Fitting $g$ and evaluating it on the same paths would introduce bias. The fourth estimator therefore splits the paths into five folds $I_1,\dots,I_5$ and fits $g_{-j}$ without fold $j$:
+
+$$
+\widehat C=\sum_{j=1}^{5}\frac{|I_j|}{N}\left[\frac1{|I_j|}\sum_{i\in I_j}\bigl(Y_i-g_{-j}(Z_i)\bigr)+\mathbb E[g_{-j}(Z)]\right].
+$$
+
+Given the other folds, $g_{-j}$ is fixed, so each bracket has mean $C$ and the estimator is unbiased. The last expectation uses 40-point Gauss–Hermite quadrature, which is exact for polynomials up to degree 79.
+
+## Experimental design
+
+Each estimator ran on the same 100 seeds at 1,000, 5,000 and 20,000 paths. Variance is measured across seeds. Because two estimators with different runtimes cannot be compared at equal $N$ alone, I also report efficiency [@glynnwhitt1992]:
+
+$$
+E=\frac{\operatorname{Var}_{\text{naive}}\times t_{\text{naive}}}{\operatorname{Var}\times t},
+$$
+
+where $t$ is the mean runtime. A value above 1 beats naive Monte Carlo for the same computing time.
+
+## Data
+
+All data are simulated. No market data or preprocessing is involved.
+
+## Baselines
+
+Naive simulation is the reference for every ratio. The antithetic and control-variate estimators are the baselines a learned method has to beat, because each takes only a few lines of code.
+
+## Results
+
+| Estimator, 5,000 paths | RMSE | Variance reduction | Runtime | Efficiency |
+|:--|--:|--:|--:|--:|
+| Naive | 0.2129 | 1.0× | 1.0× | 1.00 |
+| Antithetic | 0.1349 | 2.5× | 1.1× | 2.18 |
+| Control variate | 0.0751 | 8.1× | 3.7× | 2.16 |
+| Cross-fitted polynomial | 0.0180 | 139× | 246× | 0.56 |
+
+**The variance reduction is large.** RMSE falls by 91.5%, and no estimator shows detectable bias.
+
+**It costs more than it saves here.** The method needs 246 times the runtime of naive simulation, which uses only a few vectorized operations per path.
+
+![Methods above the dashed line beat naive Monte Carlo at equal runtime.](../../figures/pricing-efficiency.svg){fig-alt="Variance reduction against runtime for four estimators, with a break-even line. Only the cross-fitted polynomial lies below the line."}
+
+**The size is predictable.** The degree-5 limit is 134, inside the measured interval. An estimate above the limit is sampling error, since fitting on finite data can only add variance.
+
+![The limit rises in steps because of the payoff's kink.](../../figures/hermite-limit.svg){fig-alt="Theoretical variance reduction by polynomial degree, from 4 at degree 1 to 466 at degree 10, with the measured value of 139 at degree 5 and its interval from 94 to 207."}
+
+## Sensitivity analysis
+
+The limit depends strongly on the option. These values come from the formula above, not from simulation.
+
+| Degree-5 limit | $K=80$ | $K=100$ | $K=120$ |
+|:--|--:|--:|--:|
+| $\sigma=0.1$ | 16,748× | 187× | 18× |
+| $\sigma=0.2$ | 870× | 134× | 55× |
+| $\sigma=0.4$ | 424× | 155× | 102× |
+
+Deep in the money the payoff is nearly smooth and almost all variance can be removed. Out of the money the kink dominates. A single headline figure for one at-the-money option says little about the method in general.
+
+The number of paths matters less. The measured reduction was 50× at 1,000 paths, 139× at 5,000 and 102× at 20,000. The value at 1,000 paths is well below the limit, as expected when 800 points train each fit. The other two are consistent with it.
+
+## Limitations
+
+- **The problem is too easy.** The price has a closed form, and the quadrature used for $\mathbb E[g]$ could price the option directly.
+- **Runtime is machine-specific.** Timings are from one machine using scikit-learn. A direct least-squares solve would be much faster and could change the efficiency ranking.
+- **One dimension.** The number of polynomial terms grows quickly with the number of risk factors.
+- **The interval is approximate.** It treats the two variances as independent, although the estimators share seeds.
+
+## Conclusions
+
+The regression control does what theory says and no more. Variance reduction at equal path count is the wrong headline when paths are nearly free. The method could pay off when simulating a path costs far more than fitting a polynomial, as with Asian or basket options under stochastic volatility. That is the next experiment.
+
+## Reproducibility
+
+```bash
+git clone https://github.com/ashishdastro/quant-ml-derivatives-pricing
+cd quant-ml-derivatives-pricing
+pip install -e ".[dev]"
+python experiments/run_benchmark.py --repeats 100
+```
+
+The base seed is 2026. Estimates should match closely; runtimes will differ. The benchmark output, the Hermite calculation and the figure code are in the `data` and `scripts` folders of [this site's repository](https://github.com/ashishdastro/ashishdastro.github.io).
+
+## References
+
+::: {#refs}
+:::

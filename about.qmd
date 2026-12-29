@@ -1,0 +1,26 @@
+---
+title: "About"
+description: "Background of Ashish Mishra, Ph.D.: physics, Bayesian inference, stochastic simulation and applied statistics."
+---
+
+I am a quantitative researcher with a Ph.D. in physics from the University of Toledo. My thesis, *Exoplanet Polarimetry*, combined Monte Carlo simulation of scattered light with Bayesian inference. The task was to estimate the orbit and properties of a planet that cannot be seen directly, from a faint and noisy signal.
+
+Market data poses a related problem: weak signals, many plausible explanations, and a strong temptation to believe the first good fit. My research concentrates on the parts of the work that guard against that, such as honest baselines, uncertainty estimates, multiple-testing corrections and realistic costs.
+
+## Experience
+
+| Years | Role |
+|:--|:--|
+| 2026 to present | Applied Scientist, Wearable Technologies. Statistical models of non-stationary sensor time series. |
+| 2023 to 2026 | Applied Data Scientist III, WebstaurantStore. Probabilistic attribution, forecasting and ranking. |
+| 2022 to 2023 | Senior Machine Learning Engineer, Wearable Technologies. Signal processing and a C inference runtime in under 100 KB. |
+| 2014 to 2016 | Scientist, Indian Space Research Organisation. Satellite geometry; cut a processing run from 4 hours to 10 minutes. |
+
+## Education
+
+- Ph.D. in Physics, University of Toledo, 2022. [Thesis](http://rave.ohiolink.edu/etdc/view?acc_num=toledo1659614143648134)
+- B.Tech. in Physical Sciences, Indian Institute of Space Science and Technology, 2014
+
+I am also a USCF Class A chess player.
+
+Contact: [ashish.mishra231@gmail.com](mailto:ashish.mishra231@gmail.com)

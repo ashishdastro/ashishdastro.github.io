@@ -1,0 +1,64 @@
+/*-- scss:defaults --*/
+$body-bg: #fcfcfa;
+$body-color: #22262b;
+$link-color: #1f5a85;
+$primary: #1f5a85;
+$navbar-bg: #fcfcfa;
+$navbar-fg: #22262b;
+$navbar-hl: #1f5a85;
+$footer-bg: #fcfcfa;
+$footer-fg: #5a626b;
+$font-family-sans-serif: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+$font-family-serif: "Source Serif 4", Georgia, serif;
+$headings-font-family: $font-family-serif;
+$headings-font-weight: 600;
+$font-size-root: 18px;
+$line-height-base: 1.6;
+$border-radius: 0;
+
+/*-- scss:rules --*/
+@each $f, $n in ("Source Serif 4": "source-serif-4", "Source Sans 3": "source-sans-3") {
+  @font-face { font-family: $f; font-weight: 400; font-display: swap; src: url("/assets/fonts/#{$n}-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: $f; font-weight: 400; font-style: italic; font-display: swap; src: url("/assets/fonts/#{$n}-latin-400-italic.woff2") format("woff2"); }
+  @font-face { font-family: $f; font-weight: 600; font-display: swap; src: url("/assets/fonts/#{$n}-latin-600-normal.woff2") format("woff2"); }
+}
+$rule: #dfe1e3;
+$soft: #5a626b;
+
+body { font-family: $font-family-serif; }
+.navbar, .nav-footer, .toc-actions, #TOC, table, figcaption, .meta, .links, .quarto-title-meta { font-family: $font-family-sans-serif; }
+.navbar { border-bottom: 1px solid $rule; }
+.navbar-title { font-family: $font-family-serif; font-weight: 600; }
+.nav-footer { border-top: 1px solid $rule; font-size: .85rem; }
+h1, h2, h3 { letter-spacing: -.01em; text-wrap: balance; }
+h1, h1.title { font-size: 2.3rem; line-height: 1.15; }
+h2, .h2 { font-size: 1.5rem; border: 0; margin-top: 2.6rem; padding: 0; }
+h3, .h3 { font-size: 1.15rem; margin-top: 1.8rem; }
+a { text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:focus-visible { outline: 2px solid $link-color; outline-offset: 3px; }
+figure img, .fig img { width: 100%; height: auto; }
+figcaption, .figure-caption { color: $soft; font-size: .85rem; line-height: 1.45; }
+table { font-size: .9rem; font-variant-numeric: tabular-nums; }
+.table > :not(caption) > * > * { padding: .45rem .7rem .45rem 0; background: transparent; }
+.table > thead { border-bottom: 1px solid $body-color; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+pre, div.sourceCode { font-size: .8rem; border: 1px solid $rule; background: transparent; }
+
+.quarto-title-block .description { display: none; }
+.standfirst { font-size: 1.2rem; line-height: 1.5; max-width: 42rem; }
+.fields { font-family: $font-family-sans-serif; color: $soft; margin-top: -.3rem; }
+.links { margin: 1.4rem 0 0; a { margin-right: 1.4rem; } }
+.study { border-top: 1px solid $rule; padding: 2.4rem 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 3rem; align-items: start;
+  h2, h3 { margin-top: 0; }
+  .fig p, .words p:last-child { margin-bottom: 0; }
+  .question { font-style: italic; }
+}
+.meta { color: $soft; font-size: .88rem; }
+.study dl, dl.facts { font-family: $font-family-sans-serif; font-size: .92rem; dt { font-weight: 600; } dd { margin: 0 0 .8rem; } }
+@media (max-width: 800px) {
+  .study { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  h1, h1.title { font-size: 1.9rem; }
+  main table.table { display: block; overflow-x: auto; font-size: .8rem; }
+  .table > :not(caption) > * > * { padding-right: .45rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

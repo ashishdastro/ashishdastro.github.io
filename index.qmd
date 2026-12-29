@@ -1,0 +1,60 @@
+---
+pagetitle: "Ashish Mishra, Ph.D. | Quantitative research"
+description: "Quantitative research by Ashish Mishra, Ph.D.: stochastic modeling, statistical inference and systematic trading."
+page-layout: full
+image: assets/card.png
+image-alt: "Ashish Mishra, Ph.D."
+---
+
+# Ashish Mishra, Ph.D.
+
+[Quantitative Research | Stochastic Modeling | Systematic Trading]{.fields}
+
+::: {.standfirst}
+I study when a statistical signal is real, and whether it is still worth anything after costs. My training is in physics: a Ph.D. on exoplanet polarimetry, using stochastic simulation and Bayesian inference to recover hidden parameters from noisy light. I now apply the same methods to financial markets.
+:::
+
+::: {.links}
+[Research](research/index.qmd) [About](about.qmd) [GitHub](https://github.com/ashishdastro) [LinkedIn](https://linkedin.com/in/ashishdastro)
+:::
+
+## Research
+
+:::: {.study}
+::: {.words}
+### Do classic equity factors survive costs and multiple testing?
+
+Momentum, low volatility and short-term reversal, tested on S&P 500 members with delisted stocks included. None predicts returns reliably in 2017–2023, or in the 2024–2026 holdout. The sample is too short to rule out effects of the usual size.
+
+[Read the report (PDF)](https://github.com/ashishdastro/equity-factor-research/blob/main/report/factor_research_report.pdf) · [Code](https://github.com/ashishdastro/equity-factor-research)
+:::
+::: {.fig}
+![Every interval includes zero. Reversal was the best signal in development and the worst in the holdout.](figures/equity-ic.svg){fig-alt="Mean monthly rank correlations with 95% intervals for momentum, low volatility and reversal, in 2017 to 2023 and 2024 to 2026. All six intervals include zero."}
+:::
+::::
+
+:::: {.study}
+::: {.words}
+### When is a 139× variance reduction not worth having?
+
+A cross-fitted polynomial control variate cuts the variance of a Monte Carlo option price 139 times. It also takes about 246 times as long, so plain Monte Carlo wins at equal runtime. A Hermite expansion predicts the size of the gain.
+
+[Read the article](research/derivatives-pricing/index.qmd) · [Code](https://github.com/ashishdastro/quant-ml-derivatives-pricing)
+:::
+::: {.fig}
+![Methods above the dashed line beat naive Monte Carlo at equal runtime. 5,000 paths, 100 seeds.](figures/pricing-efficiency.svg){fig-alt="Variance reduction against runtime for four estimators. Antithetic and control variates sit above the break-even line; the cross-fitted polynomial sits below it, at 139 times the variance reduction and 246 times the runtime."}
+:::
+::::
+
+:::: {.study}
+::: {.words}
+### Does regime persistence improve a trading signal?
+
+A statistical jump model penalizes changes of state. It switches 42% to 59% less often than K-Means on SPY, QQQ and Bitcoin. Fewer switches did not translate into a reliably better Sharpe ratio than buy-and-hold on any of the three.
+
+[Results](https://github.com/ashishdastro/market-regime-detection-ml/blob/main/paper/results.md) · [Code](https://github.com/ashishdastro/market-regime-detection-ml)
+:::
+::: {.fig}
+![Walk-forward results after 5 bps costs and a one-day delay. Block-bootstrap intervals.](figures/regime-sharpe.svg){fig-alt="Sharpe ratio minus buy-and-hold, with 95% intervals, for the jump model and the hidden Markov model on SPY, QQQ and Bitcoin."}
+:::
+::::

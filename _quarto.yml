@@ -1,0 +1,49 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "research/**/*.qmd"
+    - "!README.md"
+  resources:
+    - Resume_Ashish_Mishra.pdf
+    - assets/
+    - .nojekyll
+
+website:
+  title: "Ashish Mishra"
+  site-url: https://ashishdastro.github.io
+  description: "Quantitative research by Ashish Mishra, Ph.D.: stochastic modeling, statistical inference and systematic trading."
+  favicon: assets/favicon.svg
+  image: assets/card.png
+  image-alt: "Ashish Mishra, Ph.D. Quantitative research, stochastic modeling and systematic trading."
+  open-graph: true
+  twitter-card: true
+  search: false
+  navbar:
+    title: "Ashish Mishra"
+    collapse-below: sm
+    right:
+      - text: Research
+        href: research/index.qmd
+      - text: About
+        href: about.qmd
+      - text: GitHub
+        href: https://github.com/ashishdastro
+  page-footer:
+    left: "Ashish Mishra, Ph.D."
+    right: "[GitHub](https://github.com/ashishdastro) · [LinkedIn](https://linkedin.com/in/ashishdastro)"
+
+bibliography: references.bib
+link-citations: true
+
+format:
+  html:
+    theme: [cosmo, theme.scss]
+    html-math-method:
+      method: katex
+      url: /assets/katex/
+    toc: false
+    anchor-sections: false
+    smooth-scroll: false
+    lang: en
