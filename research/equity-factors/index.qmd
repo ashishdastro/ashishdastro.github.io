@@ -25,9 +25,11 @@ These signals are among the most studied in finance [@jegadeesh1993; @jegadeesh1
 For stock $i$ at month-end $t$, with daily returns $r$ and month-end total-return index $P$, the signals are
 
 $$
-\text{MOM}_{i,t}=\frac{P_{i,t-1}}{P_{i,t-12}}-1,\qquad
-\text{LV}_{i,t}=-\operatorname{sd}\left(r_{i,\,\text{last 252 days}}\right),\qquad
-\text{REV}_{i,t}=-\left(\frac{P_{i,t}}{P_{i,t-1}}-1\right).
+\begin{aligned}
+\text{MOM}_{i,t}&=\frac{P_{i,t-1}}{P_{i,t-12}}-1,\\[4pt]
+\text{LV}_{i,t}&=-\operatorname{sd}\left(r_{i,\,\text{last 252 days}}\right),\\[4pt]
+\text{REV}_{i,t}&=-\left(\frac{P_{i,t}}{P_{i,t-1}}-1\right).
+\end{aligned}
 $$
 
 A higher value always means a higher expected return. The test statistic is the information coefficient, the cross-sectional rank correlation with the following month's return:
@@ -102,13 +104,13 @@ To check the code, the decile spreads were compared with Ken French's published 
 
 Seven years cannot settle the question, so I repeated it on French's portfolios of the largest US stocks from July 1963 to January 2017.
 
-| Monthly spread | Before costs | $t$ | Adjusted $p$ | After estimated costs | $t$ |
+| Monthly spread | Gross | $t$ | Adj. $p$ | Net | $t$ |
 |:--|--:|--:|--:|--:|--:|
 | Momentum | +0.58% | 2.44 | 0.045 | +0.41% | 1.72 |
 | Low volatility | -0.03% | -0.14 | 0.89 | -0.13% | -0.61 |
 | Reversal | +0.29% | 1.71 | 0.18 | -0.11% | -0.65 |
 
-Momentum is significant before costs, but these effects were discovered on data from these years. After momentum was published in 1993, its spread to January 2017 was +0.36% a month with $t=0.91$.
+Net is after estimated costs, and adjusted $p$ refers to the gross spread. Momentum is significant before costs, but these effects were discovered on data from these years. After momentum was published in 1993, its spread to January 2017 was +0.36% a month with $t=0.91$.
 
 ![Running sum of monthly spreads between the top and bottom fifth, before costs.](../../figures/equity-history.svg){fig-alt="Cumulative monthly spreads from 1963 to 2026 for momentum, reversal and low volatility in the largest US stocks."}
 

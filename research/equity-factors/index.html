@@ -99,7 +99,7 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-71ee969eeaa316efdf3b35bb4e46830f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-a3055fd840cddd83ba870fac9c109f5d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
@@ -297,9 +297,11 @@ window.Quarto = {
 <h2 data-anchor-id="mathematical-formulation">Mathematical formulation</h2>
 <p>For stock <span class="math inline">i</span> at month-end <span class="math inline">t</span>, with daily returns <span class="math inline">r</span> and month-end total-return index <span class="math inline">P</span>, the signals are</p>
 <p><span class="math display">
-\text{MOM}_{i,t}=\frac{P_{i,t-1}}{P_{i,t-12}}-1,\qquad
-\text{LV}_{i,t}=-\operatorname{sd}\left(r_{i,\,\text{last 252 days}}\right),\qquad
-\text{REV}_{i,t}=-\left(\frac{P_{i,t}}{P_{i,t-1}}-1\right).
+\begin{aligned}
+\text{MOM}_{i,t}&amp;=\frac{P_{i,t-1}}{P_{i,t-12}}-1,\\[4pt]
+\text{LV}_{i,t}&amp;=-\operatorname{sd}\left(r_{i,\,\text{last 252 days}}\right),\\[4pt]
+\text{REV}_{i,t}&amp;=-\left(\frac{P_{i,t}}{P_{i,t-1}}-1\right).
+\end{aligned}
 </span></p>
 <p>A higher value always means a higher expected return. The test statistic is the information coefficient, the cross-sectional rank correlation with the following month’s return:</p>
 <p><span class="math display">
@@ -398,21 +400,13 @@ window.Quarto = {
 <h3 data-anchor-id="longer-history">Longer history</h3>
 <p>Seven years cannot settle the question, so I repeated it on French’s portfolios of the largest US stocks from July 1963 to January 2017.</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-<col style="width: 16%">
-</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Monthly spread</th>
-<th style="text-align: right;">Before costs</th>
+<th style="text-align: right;">Gross</th>
 <th style="text-align: right;"><span class="math inline">t</span></th>
-<th style="text-align: right;">Adjusted <span class="math inline">p</span></th>
-<th style="text-align: right;">After estimated costs</th>
+<th style="text-align: right;">Adj. <span class="math inline">p</span></th>
+<th style="text-align: right;">Net</th>
 <th style="text-align: right;"><span class="math inline">t</span></th>
 </tr>
 </thead>
@@ -443,7 +437,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>Momentum is significant before costs, but these effects were discovered on data from these years. After momentum was published in 1993, its spread to January 2017 was +0.36% a month with <span class="math inline">t=0.91</span>.</p>
+<p>Net is after estimated costs, and adjusted <span class="math inline">p</span> refers to the gross spread. Momentum is significant before costs, but these effects were discovered on data from these years. After momentum was published in 1993, its spread to January 2017 was +0.36% a month with <span class="math inline">t=0.91</span>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="../../figures/equity-history.svg" class="img-fluid figure-img" alt="Cumulative monthly spreads from 1963 to 2026 for momentum, reversal and low volatility in the largest US stocks."></p>

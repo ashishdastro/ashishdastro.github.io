@@ -62,3 +62,4 @@ pre, div.sourceCode { font-size: .8rem; border: 1px solid $rule; background: tra
   .table > :not(caption) > * > * { padding-right: .45rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+main a { overflow-wrap: anywhere; }
