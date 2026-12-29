@@ -3,7 +3,7 @@ title: "About"
 description: "Background of Ashish Mishra, Ph.D.: physics, Bayesian inference, stochastic simulation and applied statistics."
 ---
 
-I am a quantitative researcher with a Ph.D. in physics from the University of Toledo. My thesis, *Exoplanet Polarimetry*, combined Monte Carlo simulation of scattered light with Bayesian inference. The task was to estimate the orbit and properties of a planet that cannot be seen directly, from a faint and noisy signal.
+I am a quantitative researcher with a Ph.D. in physics from the University of Toledo. For my thesis, *Exoplanet Polarimetry*, I built a Monte Carlo simulator of photon transport in exoplanet atmospheres. I also built a Markov chain Monte Carlo sampler for the posterior distribution of a planet's orbital parameters. It recovered the parameters within one standard deviation at a signal-to-noise ratio of 1.5.
 
 Market data poses a related problem: weak signals, many plausible explanations, and a strong temptation to believe the first good fit. My research concentrates on the parts of the work that guard against that, such as honest baselines, uncertainty estimates, multiple-testing corrections and realistic costs.
 
@@ -11,16 +11,18 @@ Market data poses a related problem: weak signals, many plausible explanations, 
 
 | Years | Role |
 |:--|:--|
-| 2026 to present | Applied Scientist, Wearable Technologies. Statistical models of non-stationary sensor time series. |
-| 2023 to 2026 | Applied Data Scientist III, WebstaurantStore. Probabilistic attribution, forecasting and ranking. |
-| 2022 to 2023 | Senior Machine Learning Engineer, Wearable Technologies. Signal processing and a C inference runtime in under 100 KB. |
-| 2014 to 2016 | Scientist, Indian Space Research Organisation. Satellite geometry; cut a processing run from 4 hours to 10 minutes. |
+| 2026 to present | Applied Scientist, Wearable Technologies. Low-latency models on edge devices for video fall detection and door-crossing detection. |
+| 2023 to 2026 | Applied Data Scientist III, WebstaurantStore. Forecasts of marketing attribution 3 to 6 months ahead with lag-corrected regression, and trend detection on search queries. |
+| 2022 to 2023 | Senior Machine Learning Engineer, Wearable Technologies. Fall detection from wrist-sensor time series, with deterministic inference in C and a model under 20 KB. |
 
 ## Education
 
 - Ph.D. in Physics, University of Toledo, 2022. [Thesis](http://rave.ohiolink.edu/etdc/view?acc_num=toledo1659614143648134)
 - B.Tech. in Physical Sciences, Indian Institute of Space Science and Technology, 2014
 
-I am also a USCF Class A chess player.
+## Competitions
+
+- Kaggle, *Predicting Optimal Fertilizers*: 33rd of 2,648 teams (top 1.25%). [Profile](https://www.kaggle.com/dastro64sq/competitions)
+- Chess: USCF Class A, rated 1911
 
 Contact: [ashish.mishra231@gmail.com](mailto:ashish.mishra231@gmail.com)

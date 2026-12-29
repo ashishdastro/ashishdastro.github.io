@@ -11,7 +11,7 @@ image-alt: "Ashish Mishra, Ph.D."
 [Quantitative Research | Stochastic Modeling | Systematic Trading]{.fields}
 
 ::: {.standfirst}
-I study when a statistical signal is real, and whether it is still worth anything after costs. My training is in physics: a Ph.D. on exoplanet polarimetry, using stochastic simulation and Bayesian inference to recover hidden parameters from noisy light. I now apply the same methods to financial markets.
+I study when a statistical signal is real, and whether it is still worth anything after costs. My training is in physics: a Ph.D. on exoplanet polarimetry, using Monte Carlo simulation of photon transport and Bayesian inference of orbits from noisy measurements. I now apply the same methods to financial markets.
 :::
 
 ::: {.links}
