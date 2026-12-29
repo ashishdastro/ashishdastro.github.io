@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Ashish Mishra">
+<meta name="dcterms.date" content="2026-12-29">
+<meta name="description" content="A jump model switches 42% to 59% less often than K-Means, but neither it nor a hidden Markov model reliably beats buy-and-hold on SPY, QQQ or Bitcoin.">
+
+<title>Does regime persistence improve a trading signal? – Ashish Mishra</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-71ee969eeaa316efdf3b35bb4e46830f.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../../assets/katex/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="../../assets/katex/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Does regime persistence improve a trading signal? – Ashish Mishra">
+<meta property="og:description" content="A jump model switches 42% to 59% less often than K-Means, but neither it nor a hidden Markov model reliably beats buy-and-hold on SPY, QQQ or Bitcoin.">
+<meta property="og:image" content="https://ashishdastro.github.io/figures/regime-sharpe.svg">
+<meta property="og:site_name" content="Ashish Mishra">
+<meta property="og:image:alt" content="Sharpe differences with 95% intervals for the hidden Markov model and jump model on SPY, QQQ and Bitcoin. All six intervals include zero.">
+<meta name="twitter:title" content="Does regime persistence improve a trading signal? – Ashish Mishra">
+<meta name="twitter:description" content="A jump model switches 42% to 59% less often than K-Means, but neither it nor a hidden Markov model reliably beats buy-and-hold on SPY, QQQ or Bitcoin.">
+<meta name="twitter:image" content="https://ashishdastro.github.io/figures/regime-sharpe.svg">
+<meta name="twitter:image:alt" content="Sharpe differences with 95% intervals for the hidden Markov model and jump model on SPY, QQQ and Bitcoin. All six intervals include zero.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-sm " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Ashish Mishra</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../research/index.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://github.com/ashishdastro"> 
+<span class="menu-text">GitHub</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
+  <li><a href="#research-question" id="toc-research-question" class="nav-link" data-scroll-target="#research-question">Research question</a></li>
+  <li><a href="#motivation" id="toc-motivation" class="nav-link" data-scroll-target="#motivation">Motivation</a></li>
+  <li><a href="#mathematical-formulation" id="toc-mathematical-formulation" class="nav-link" data-scroll-target="#mathematical-formulation">Mathematical formulation</a>
+  <ul class="collapse">
+  <li><a href="#what-the-penalty-means" id="toc-what-the-penalty-means" class="nav-link" data-scroll-target="#what-the-penalty-means">What the penalty means</a></li>
+  </ul></li>
+  <li><a href="#model-assumptions" id="toc-model-assumptions" class="nav-link" data-scroll-target="#model-assumptions">Model assumptions</a></li>
+  <li><a href="#methodology" id="toc-methodology" class="nav-link" data-scroll-target="#methodology">Methodology</a></li>
+  <li><a href="#experimental-design" id="toc-experimental-design" class="nav-link" data-scroll-target="#experimental-design">Experimental design</a></li>
+  <li><a href="#dataset-and-preprocessing" id="toc-dataset-and-preprocessing" class="nav-link" data-scroll-target="#dataset-and-preprocessing">Dataset and preprocessing</a></li>
+  <li><a href="#baselines" id="toc-baselines" class="nav-link" data-scroll-target="#baselines">Baselines</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#sensitivity-analysis" id="toc-sensitivity-analysis" class="nav-link" data-scroll-target="#sensitivity-analysis">Sensitivity analysis</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#conclusions" id="toc-conclusions" class="nav-link" data-scroll-target="#conclusions">Conclusions</a></li>
+  <li><a href="#reproducibility" id="toc-reproducibility" class="nav-link" data-scroll-target="#reproducibility">Reproducibility</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Does regime persistence improve a trading signal?</h1>
+<p class="subtitle lead">Statistical jump models on SPY, QQQ and Bitcoin</p>
+</div>
+
+<div>
+  <div class="description">
+    A jump model switches 42% to 59% less often than K-Means, but neither it nor a hidden Markov model reliably beats buy-and-hold on SPY, QQQ or Bitcoin.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Ashish Mishra </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 29, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="abstract" class="level2">
+<h2 data-anchor-id="abstract">Abstract</h2>
+<p>A statistical jump model adds a penalty for changing state to K-Means clustering. In walk-forward tests it switches 52% less often than K-Means on SPY, 42% less on QQQ and 59% less on Bitcoin. The persistence does not make the signal reliably profitable. On Bitcoin a hidden Markov model reaches a Sharpe ratio of 1.22 against 1.04 for buy-and-hold, but the 95% interval for the difference runs from -0.35 to 0.67. On SPY and QQQ both models trail buy-and-hold. Across 96 combinations of model, cost, delay and asset, no interval lies above zero.</p>
+</section>
+<section id="research-question" class="level2">
+<h2 data-anchor-id="research-question">Research question</h2>
+<p>Does an explicit penalty on switching produce market regimes that are more useful to trade than those of a memoryless clustering?</p>
+</section>
+<section id="motivation" class="level2">
+<h2 data-anchor-id="motivation">Motivation</h2>
+<p>A regime signal that changes often pays for each change and reacts to noise. Volatility clusters in time, so a model that ignores the order of the data discards information. Hidden Markov models encode persistence through transition probabilities <span class="citation" data-cites="hamilton1989">(<a href="#ref-hamilton1989" role="doc-biblioref">Hamilton 1989</a>)</span>. Jump models encode it as a cost <span class="citation" data-cites="bemporad2018">(<a href="#ref-bemporad2018" role="doc-biblioref">Bemporad et al. 2018</a>)</span>, and have been reported to reduce downside risk in equity indices <span class="citation" data-cites="shu2024">(<a href="#ref-shu2024" role="doc-biblioref">Shu et al. 2024</a>)</span>.</p>
+</section>
+<section id="mathematical-formulation" class="level2">
+<h2 data-anchor-id="mathematical-formulation">Mathematical formulation</h2>
+<p>Let <span class="math inline">x_t\in\mathbb R^3</span> be the standardized features on day <span class="math inline">t</span>, and <span class="math inline">s_t\in\{0,1\}</span> the state. The jump model solves</p>
+<p><span class="math display">
+\min_{\theta,s}\ \sum_{t=1}^{T}\tfrac12\lVert x_t-\theta_{s_t}\rVert^2+\lambda\sum_{t=2}^{T}\mathbf 1\{s_t\neq s_{t-1}\}.
+</span></p>
+<p>With <span class="math inline">\lambda=0</span> this is K-Means. For fixed centroids the best path follows from dynamic programming in <span class="math inline">O(T)</span> steps:</p>
+<p><span class="math display">
+V_t(k)=\tfrac12\lVert x_t-\theta_k\rVert^2+\min_j\left[V_{t-1}(j)+\lambda\mathbf 1\{j\neq k\}\right].
+</span></p>
+<p>Fitting alternates this step with updating the centroids, which never increases the objective.</p>
+<section id="what-the-penalty-means" class="level3">
+<h3 data-anchor-id="what-the-penalty-means">What the penalty means</h3>
+<p>Consider a two-state Markov chain with probability <span class="math inline">p</span> of staying put and unit-variance Gaussian features. Its most likely path minimizes the same objective, with</p>
+<p><span class="math display">
+\lambda=\log\frac{p}{1-p}.
+</span></p>
+<p>The value used here, <span class="math inline">\lambda=1</span>, corresponds to <span class="math inline">p=0.73</span> and an expected stay of under four days. That is a weak prior. Most of the persistence in the results therefore comes from the features, which are exponential averages with half-lives of 10 to 60 days.</p>
+</section>
+</section>
+<section id="model-assumptions" class="level2">
+<h2 data-anchor-id="model-assumptions">Model assumptions</h2>
+<p>There are two regimes. The state with the higher mean return in the training window is called the bull state. The strategy holds the asset in the bull state and cash otherwise, and cash earns nothing. Trades fill at the close one day after the signal, at a fixed cost per unit traded.</p>
+</section>
+<section id="methodology" class="level2">
+<h2 data-anchor-id="methodology">Methodology</h2>
+<p>Four models use the same three features: downside deviation with a 10-day half-life, and Sortino ratios with 20-day and 60-day half-lives.</p>
+<ol type="1">
+<li><strong>K-Means</strong>, which ignores time.</li>
+<li><strong>Jump model</strong> with <span class="math inline">\lambda=1</span>, implemented from scratch.</li>
+<li><strong>Gaussian hidden Markov model</strong>, using only filtered probabilities, never the smoothed path.</li>
+<li><strong>Gradient-boosted trees</strong> that predict the sign of the next 21-day return.</li>
+</ol>
+</section>
+<section id="experimental-design" class="level2">
+<h2 data-anchor-id="experimental-design">Experimental design</h2>
+<p>Each model is refitted every 21 days on a rolling window of up to 2,016 days, after a minimum of 756. Scaling, fitting and naming of states use training data only. States in the test block are inferred online, so a later day never revises an earlier one. The base case charges 5 basis points per unit of turnover.</p>
+<p>Intervals for the Sharpe difference come from a circular block bootstrap with 20-day blocks and 2,000 draws. Strategy and benchmark returns are resampled together, which preserves their correlation. This matters because the standard error of a Sharpe ratio over ten years is about 0.3 <span class="citation" data-cites="lo2002">(<a href="#ref-lo2002" role="doc-biblioref">Lo 2002</a>)</span>.</p>
+</section>
+<section id="dataset-and-preprocessing" class="level2">
+<h2 data-anchor-id="dataset-and-preprocessing">Dataset and preprocessing</h2>
+<p>Daily adjusted closes come from Yahoo Finance, ending on 21 August 2026 for the ETFs and 23 August 2026 for Bitcoin. They start in January 1993 for SPY, March 1999 for QQQ and September 2014 for Bitcoin. Sharpe ratios are annualized with 252 days for the ETFs and 365 for Bitcoin.</p>
+</section>
+<section id="baselines" class="level2">
+<h2 data-anchor-id="baselines">Baselines</h2>
+<p>Buy-and-hold is the economic baseline. K-Means is the statistical one, since it differs from the jump model only in the penalty.</p>
+</section>
+<section id="results" class="level2">
+<h2 data-anchor-id="results">Results</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sharpe ratio (switches a year)</th>
+<th style="text-align: right;">SPY</th>
+<th style="text-align: right;">QQQ</th>
+<th style="text-align: right;">Bitcoin</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Buy-and-hold</td>
+<td style="text-align: right;">0.61 (0)</td>
+<td style="text-align: right;">0.74 (0)</td>
+<td style="text-align: right;">1.04 (0)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">K-Means</td>
+<td style="text-align: right;">0.39 (12.8)</td>
+<td style="text-align: right;">0.58 (13.4)</td>
+<td style="text-align: right;">1.17 (19.5)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Jump model</td>
+<td style="text-align: right;">0.43 (6.2)</td>
+<td style="text-align: right;">0.47 (7.7)</td>
+<td style="text-align: right;">1.20 (7.9)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hidden Markov model</td>
+<td style="text-align: right;">0.39 (5.5)</td>
+<td style="text-align: right;">0.50 (7.0)</td>
+<td style="text-align: right;">1.22 (7.3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Boosted trees</td>
+<td style="text-align: right;">0.56 (23.7)</td>
+<td style="text-align: right;">0.77 (26.8)</td>
+<td style="text-align: right;">0.79 (51.2)</td>
+</tr>
+</tbody>
+</table>
+<p>The first four rows were rerun for this article. The last row is from the original study.</p>
+<p><strong>Persistence works as intended.</strong> The jump model and the hidden Markov model switch about half as often as K-Means, or less, on every asset.</p>
+<p><strong>It does not raise the Sharpe ratio reliably.</strong> All six intervals include zero.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../../figures/regime-sharpe.svg" class="img-fluid figure-img" alt="Sharpe differences with 95% intervals for the hidden Markov model and jump model on SPY, QQQ and Bitcoin. All six intervals include zero."></p>
+<figcaption>Sharpe ratio minus buy-and-hold, after 5 bps costs.</figcaption>
+</figure>
+</div>
+<p><strong>The smaller drawdown is not free evidence of skill.</strong> On Bitcoin the hidden Markov model’s worst fall was 52% against 83% for buy-and-hold, but it was invested only 45% of the time. A constant 45% allocation also reduces drawdown, and it keeps the Sharpe ratio of buy-and-hold.</p>
+</section>
+<section id="sensitivity-analysis" class="level2">
+<h2 data-anchor-id="sensitivity-analysis">Sensitivity analysis</h2>
+<p><strong>Penalty.</strong> Raising <span class="math inline">\lambda</span> from 0 to 30 cuts switching from 13 to 1.6 a year on SPY. The effect on the Sharpe ratio depends on the asset. The largest penalty is best on SPY and QQQ, and the worst on Bitcoin. No single value works across all three, and choosing the best one afterwards would be selection on the test data.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="../../figures/regime-penalty.svg" class="img-fluid figure-img" alt="Sharpe difference against buy-and-hold for six switching penalties on SPY, QQQ and Bitcoin, with 95% intervals. Higher penalties do better on SPY and QQQ and worse on Bitcoin. All intervals include zero."></p>
+<figcaption>Jump model with different switching penalties. The value used in the study is highlighted.</figcaption>
+</figure>
+</div>
+<p><strong>Costs.</strong> At 20 basis points the jump model’s Sharpe ratio falls to 0.32 on SPY, 0.38 on QQQ and 1.17 on Bitcoin. Lower switching makes it less sensitive than K-Means, as designed.</p>
+<p><strong>Delay.</strong> Waiting a second day changes the jump model’s Sharpe ratio by between 0.00 and +0.09. On Bitcoin the later trade does better for both persistent models. A real signal should not improve with age, so I read this as a sign of how much noise the comparison contains.</p>
+<p><strong>Filter correction.</strong> In the original code, the hidden Markov model’s state on the first day of each test block was forced to equal the last training state. Correcting it moves the Bitcoin Sharpe ratio from 1.22 to 1.21, and changes nothing of substance elsewhere.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li><strong>Cash earns nothing.</strong> The strategies are often out of the market, so this understates their return, mostly on SPY and QQQ. Sharpe ratios are also not in excess of the risk-free rate.</li>
+<li><strong>The penalty is not chosen by validation.</strong> A walk-forward choice of <span class="math inline">\lambda</span> is the natural next step.</li>
+<li><strong>Three assets are few.</strong> SPY and QQQ overlap heavily, and Bitcoin has a single 12-year history.</li>
+<li><strong>Costs are fixed.</strong> Spreads widen in the stressed markets where these models trade.</li>
+<li><strong>Features were taken from earlier work</strong> on equity indices, which used some of the same years.</li>
+</ul>
+</section>
+<section id="conclusions" class="level2">
+<h2 data-anchor-id="conclusions">Conclusions</h2>
+<p>The switching penalty is a good regularizer and not a source of return. It roughly halves turnover against K-Means, which is useful in any model that must be traded. The evidence does not support claiming that regime timing beats holding the asset, on Bitcoin or elsewhere.</p>
+</section>
+<section id="reproducibility" class="level2">
+<h2 data-anchor-id="reproducibility">Reproducibility</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/ashishdastro/market-regime-detection-ml</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> market-regime-detection-ml <span class="kw">&amp;&amp;</span> <span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[all]"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> market_regime.cli <span class="at">--symbol</span> BTC-USD <span class="at">--start</span> 2014-09-17 <span class="at">--max-train-size</span> 2016</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The intervals and sensitivity runs are in <code>scripts/regime_intervals.py</code> and <code>scripts/regime_sensitivity.py</code> in <a href="https://github.com/ashishdastro/ashishdastro.github.io">this site’s repository</a>. Yahoo revises its history, so small differences are normal.</p>
+</section>
+<section id="references" class="level2">
+<h2 data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-bemporad2018" class="csl-entry" role="listitem">
+Bemporad, Alberto, Valentina Breschi, Dario Piga, and Stephen P. Boyd. 2018. <span>“Fitting Jump Models.”</span> <em>Automatica</em> 96: 11–21.
+</div>
+<div id="ref-hamilton1989" class="csl-entry" role="listitem">
+Hamilton, James D. 1989. <span>“A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle.”</span> <em>Econometrica</em> 57 (2): 357–84.
+</div>
+<div id="ref-lo2002" class="csl-entry" role="listitem">
+Lo, Andrew W. 2002. <span>“The Statistics of <span>Sharpe</span> Ratios.”</span> <em>Financial Analysts Journal</em> 58 (4): 36–52.
+</div>
+<div id="ref-shu2024" class="csl-entry" role="listitem">
+Shu, Yizhan, Chenyu Yu, and John M. Mulvey. 2024. <span>“Downside Risk Reduction Using Regime-Switching Signals: A Statistical Jump Model Approach.”</span> <em>arXiv Preprint arXiv:2402.05272</em>. <a href="https://arxiv.org/abs/2402.05272">https://arxiv.org/abs/2402.05272</a>.
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ashishdastro\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Ashish Mishra, Ph.D.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="https://github.com/ashishdastro">GitHub</a> · <a href="https://linkedin.com/in/ashishdastro">LinkedIn</a> · <a href="https://scholar.google.com/citations?user=OjJ7OEIAAAAJ&amp;hl=en">Google Scholar</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

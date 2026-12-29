@@ -1,0 +1,133 @@
+---
+title: "Does regime persistence improve a trading signal?"
+subtitle: "Statistical jump models on SPY, QQQ and Bitcoin"
+author: "Ashish Mishra"
+date: 2026-12-29
+description: "A jump model switches 42% to 59% less often than K-Means, but neither it nor a hidden Markov model reliably beats buy-and-hold on SPY, QQQ or Bitcoin."
+toc: true
+toc-title: "Contents"
+---
+
+## Abstract
+
+A statistical jump model adds a penalty for changing state to K-Means clustering. In walk-forward tests it switches 52% less often than K-Means on SPY, 42% less on QQQ and 59% less on Bitcoin. The persistence does not make the signal reliably profitable. On Bitcoin a hidden Markov model reaches a Sharpe ratio of 1.22 against 1.04 for buy-and-hold, but the 95% interval for the difference runs from -0.35 to 0.67. On SPY and QQQ both models trail buy-and-hold. Across 96 combinations of model, cost, delay and asset, no interval lies above zero.
+
+## Research question
+
+Does an explicit penalty on switching produce market regimes that are more useful to trade than those of a memoryless clustering?
+
+## Motivation
+
+A regime signal that changes often pays for each change and reacts to noise. Volatility clusters in time, so a model that ignores the order of the data discards information. Hidden Markov models encode persistence through transition probabilities [@hamilton1989]. Jump models encode it as a cost [@bemporad2018], and have been reported to reduce downside risk in equity indices [@shu2024].
+
+## Mathematical formulation
+
+Let $x_t\in\mathbb R^3$ be the standardized features on day $t$, and $s_t\in\{0,1\}$ the state. The jump model solves
+
+$$
+\min_{\theta,s}\ \sum_{t=1}^{T}\tfrac12\lVert x_t-\theta_{s_t}\rVert^2+\lambda\sum_{t=2}^{T}\mathbf 1\{s_t\neq s_{t-1}\}.
+$$
+
+With $\lambda=0$ this is K-Means. For fixed centroids the best path follows from dynamic programming in $O(T)$ steps:
+
+$$
+V_t(k)=\tfrac12\lVert x_t-\theta_k\rVert^2+\min_j\left[V_{t-1}(j)+\lambda\mathbf 1\{j\neq k\}\right].
+$$
+
+Fitting alternates this step with updating the centroids, which never increases the objective.
+
+### What the penalty means
+
+Consider a two-state Markov chain with probability $p$ of staying put and unit-variance Gaussian features. Its most likely path minimizes the same objective, with
+
+$$
+\lambda=\log\frac{p}{1-p}.
+$$
+
+The value used here, $\lambda=1$, corresponds to $p=0.73$ and an expected stay of under four days. That is a weak prior. Most of the persistence in the results therefore comes from the features, which are exponential averages with half-lives of 10 to 60 days.
+
+## Model assumptions
+
+There are two regimes. The state with the higher mean return in the training window is called the bull state. The strategy holds the asset in the bull state and cash otherwise, and cash earns nothing. Trades fill at the close one day after the signal, at a fixed cost per unit traded.
+
+## Methodology
+
+Four models use the same three features: downside deviation with a 10-day half-life, and Sortino ratios with 20-day and 60-day half-lives.
+
+1. **K-Means**, which ignores time.
+2. **Jump model** with $\lambda=1$, implemented from scratch.
+3. **Gaussian hidden Markov model**, using only filtered probabilities, never the smoothed path.
+4. **Gradient-boosted trees** that predict the sign of the next 21-day return.
+
+## Experimental design
+
+Each model is refitted every 21 days on a rolling window of up to 2,016 days, after a minimum of 756. Scaling, fitting and naming of states use training data only. States in the test block are inferred online, so a later day never revises an earlier one. The base case charges 5 basis points per unit of turnover.
+
+Intervals for the Sharpe difference come from a circular block bootstrap with 20-day blocks and 2,000 draws. Strategy and benchmark returns are resampled together, which preserves their correlation. This matters because the standard error of a Sharpe ratio over ten years is about 0.3 [@lo2002].
+
+## Dataset and preprocessing
+
+Daily adjusted closes come from Yahoo Finance, ending on 21 August 2026 for the ETFs and 23 August 2026 for Bitcoin. They start in January 1993 for SPY, March 1999 for QQQ and September 2014 for Bitcoin. Sharpe ratios are annualized with 252 days for the ETFs and 365 for Bitcoin.
+
+## Baselines
+
+Buy-and-hold is the economic baseline. K-Means is the statistical one, since it differs from the jump model only in the penalty.
+
+## Results
+
+| Sharpe ratio (switches a year) | SPY | QQQ | Bitcoin |
+|:--|--:|--:|--:|
+| Buy-and-hold | 0.61 (0) | 0.74 (0) | 1.04 (0) |
+| K-Means | 0.39 (12.8) | 0.58 (13.4) | 1.17 (19.5) |
+| Jump model | 0.43 (6.2) | 0.47 (7.7) | 1.20 (7.9) |
+| Hidden Markov model | 0.39 (5.5) | 0.50 (7.0) | 1.22 (7.3) |
+| Boosted trees | 0.56 (23.7) | 0.77 (26.8) | 0.79 (51.2) |
+
+The first four rows were rerun for this article. The last row is from the original study.
+
+**Persistence works as intended.** The jump model and the hidden Markov model switch about half as often as K-Means, or less, on every asset.
+
+**It does not raise the Sharpe ratio reliably.** All six intervals include zero.
+
+![Sharpe ratio minus buy-and-hold, after 5 bps costs.](../../figures/regime-sharpe.svg){fig-alt="Sharpe differences with 95% intervals for the hidden Markov model and jump model on SPY, QQQ and Bitcoin. All six intervals include zero."}
+
+**The smaller drawdown is not free evidence of skill.** On Bitcoin the hidden Markov model's worst fall was 52% against 83% for buy-and-hold, but it was invested only 45% of the time. A constant 45% allocation also reduces drawdown, and it keeps the Sharpe ratio of buy-and-hold.
+
+## Sensitivity analysis
+
+**Penalty.** Raising $\lambda$ from 0 to 30 cuts switching from 13 to 1.6 a year on SPY. The effect on the Sharpe ratio depends on the asset. The largest penalty is best on SPY and QQQ, and the worst on Bitcoin. No single value works across all three, and choosing the best one afterwards would be selection on the test data.
+
+![Jump model with different switching penalties. The value used in the study is highlighted.](../../figures/regime-penalty.svg){fig-alt="Sharpe difference against buy-and-hold for six switching penalties on SPY, QQQ and Bitcoin, with 95% intervals. Higher penalties do better on SPY and QQQ and worse on Bitcoin. All intervals include zero."}
+
+**Costs.** At 20 basis points the jump model's Sharpe ratio falls to 0.32 on SPY, 0.38 on QQQ and 1.17 on Bitcoin. Lower switching makes it less sensitive than K-Means, as designed.
+
+**Delay.** Waiting a second day changes the jump model's Sharpe ratio by between 0.00 and +0.09. On Bitcoin the later trade does better for both persistent models. A real signal should not improve with age, so I read this as a sign of how much noise the comparison contains.
+
+**Filter correction.** In the original code, the hidden Markov model's state on the first day of each test block was forced to equal the last training state. Correcting it moves the Bitcoin Sharpe ratio from 1.22 to 1.21, and changes nothing of substance elsewhere.
+
+## Limitations
+
+- **Cash earns nothing.** The strategies are often out of the market, so this understates their return, mostly on SPY and QQQ. Sharpe ratios are also not in excess of the risk-free rate.
+- **The penalty is not chosen by validation.** A walk-forward choice of $\lambda$ is the natural next step.
+- **Three assets are few.** SPY and QQQ overlap heavily, and Bitcoin has a single 12-year history.
+- **Costs are fixed.** Spreads widen in the stressed markets where these models trade.
+- **Features were taken from earlier work** on equity indices, which used some of the same years.
+
+## Conclusions
+
+The switching penalty is a good regularizer and not a source of return. It roughly halves turnover against K-Means, which is useful in any model that must be traded. The evidence does not support claiming that regime timing beats holding the asset, on Bitcoin or elsewhere.
+
+## Reproducibility
+
+```bash
+git clone https://github.com/ashishdastro/market-regime-detection-ml
+cd market-regime-detection-ml && pip install -e ".[all]"
+python -m market_regime.cli --symbol BTC-USD --start 2014-09-17 --max-train-size 2016
+```
+
+The intervals and sensitivity runs are in `scripts/regime_intervals.py` and `scripts/regime_sensitivity.py` in [this site's repository](https://github.com/ashishdastro/ashishdastro.github.io). Yahoo revises its history, so small differences are normal.
+
+## References
+
+::: {#refs}
+:::

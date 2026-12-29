@@ -12,11 +12,11 @@ Each study starts from a question that the data could answer either way. The mar
 ::: {.words}
 ## Equity factors after costs and multiple testing
 
-[Systematic trading. Complete; article in preparation.]{.meta}
+[Systematic trading. Complete.]{.meta}
 
 [Do momentum, low volatility and short-term reversal predict US stock returns once survivorship bias, look-ahead bias, trading costs and multiple testing are handled?]{.question}
 
-[Report (PDF)](https://github.com/ashishdastro/equity-factor-research/blob/main/report/factor_research_report.pdf) · [Code](https://github.com/ashishdastro/equity-factor-research)
+[Article](equity-factors/index.qmd) · [Report (PDF)](https://github.com/ashishdastro/equity-factor-research/blob/main/report/factor_research_report.pdf) · [Code](https://github.com/ashishdastro/equity-factor-research)
 :::
 ::: {.words}
 Methods
@@ -56,21 +56,21 @@ Main limitation
 ::: {.words}
 ## Statistical jump models for market regimes
 
-[Time series. Results complete; article in preparation.]{.meta}
+[Time series. Complete.]{.meta}
 
 [Does an explicit penalty on switching produce regimes that are more useful to trade?]{.question}
 
-[Results](https://github.com/ashishdastro/market-regime-detection-ml/blob/main/paper/results.md) · [Code](https://github.com/ashishdastro/market-regime-detection-ml)
+[Article](market-regimes/index.qmd) · [Code](https://github.com/ashishdastro/market-regime-detection-ml)
 :::
 ::: {.words}
 Methods
 :   Dynamic programming, Gaussian hidden Markov models with causal filtering, walk-forward evaluation, block bootstrap
 
 Findings
-:   Switching falls 42% to 59% against K-Means. On Bitcoin the hidden Markov model reached a Sharpe ratio of 1.22 and the jump model 1.20, against 1.05 for buy-and-hold. The 95% intervals for both gains include zero. On SPY and QQQ both models trailed buy-and-hold.
+:   Switching falls 42% to 59% against K-Means. On Bitcoin the hidden Markov model reached a Sharpe ratio of 1.22 and the jump model 1.20, against 1.04 for buy-and-hold. The 95% intervals for both gains include zero. On SPY and QQQ both models trailed buy-and-hold.
 
 Main limitation
-:   The switching penalty was fixed at one value and not tuned, so sensitivity to it is still to be reported.
+:   The best switching penalty differs by asset, and it was not chosen by validation.
 :::
 ::::
 

@@ -1,0 +1,148 @@
+---
+title: "Do classic equity factors survive costs and multiple testing?"
+subtitle: "Momentum, low volatility and reversal in the S&P 500"
+author: "Ashish Mishra"
+date: 2026-12-29
+description: "Momentum, low volatility and short-term reversal do not reliably predict S&P 500 returns in 2017 to 2023 or in a 2024 to 2026 holdout. Over 1963 to 2017 only momentum is significant, and only before costs."
+toc: true
+toc-title: "Contents"
+---
+
+## Abstract
+
+I test three well-known signals on S&P 500 members from 2016 to 2026, including companies that later failed or were acquired. None predicts next-month returns in 2017–2023 or in a 2024–2026 holdout. Reversal, the best signal in development, was the worst in the holdout. After costs, no portfolio beats an equal-weighted holding of all members by a significant margin. The sample is short: it could detect only a mean rank correlation of about 0.05 to 0.07. On published portfolios from 1963 to 2017 momentum is significant before costs (adjusted $p=0.045$), but not after them.
+
+## Research question
+
+Do momentum, low volatility and short-term reversal predict US stock returns once survivorship bias, look-ahead bias, trading costs and multiple testing are handled?
+
+## Motivation
+
+These signals are among the most studied in finance [@jegadeesh1993; @jegadeesh1990; @ang2006]. They are easy to compute, and easy to test badly. Using today's index members removes the companies that failed. Trying many variants and reporting the best one produces a result from noise. The question here is what remains when both are avoided.
+
+## Mathematical formulation
+
+For stock $i$ at month-end $t$, with daily returns $r$ and month-end total-return index $P$, the signals are
+
+$$
+\text{MOM}_{i,t}=\frac{P_{i,t-1}}{P_{i,t-12}}-1,\qquad
+\text{LV}_{i,t}=-\operatorname{sd}\left(r_{i,\,\text{last 252 days}}\right),\qquad
+\text{REV}_{i,t}=-\left(\frac{P_{i,t}}{P_{i,t-1}}-1\right).
+$$
+
+A higher value always means a higher expected return. The test statistic is the information coefficient, the cross-sectional rank correlation with the following month's return:
+
+$$
+\text{IC}_t=\operatorname{corr}\left(\operatorname{rank}(z_{\cdot,t}),\ \operatorname{rank}(R_{\cdot,t+1})\right),\qquad H_0:\ \mathbb E[\text{IC}_t]=0.
+$$
+
+### What the sample can detect
+
+For a two-sided 5% test with 80% power, the smallest detectable mean is about
+
+$$
+\text{IC}_{\min}\approx(1.96+0.84)\,\widehat{\operatorname{se}}(\overline{\text{IC}}).
+$$
+
+This gives 0.057 for momentum, 0.072 for low volatility and 0.049 for reversal, before any correction for multiple tests. Smaller effects would usually be missed.
+
+## Model assumptions
+
+Trades fill at the close of the day after the signal. Costs are 10 basis points of value traded, each way, and shorts pay 0.5% a year to borrow. A company that fails loses 100% after its last price, and every other exit earns zero until the next rebalance. These cost figures are assumptions, not measurements.
+
+## Methodology
+
+Each signal is ranked across stocks every month. Standard errors for the mean IC use the Newey–West estimator with three lags [@neweywest1987]. The three primary tests share a Holm correction [@holm1979], and secondary tests form a separate family with Benjamini–Hochberg correction [@benjamini1995].
+
+Portfolios hold the top decile, or the top decile against the bottom. Robustness checks cover market regimes, lookbacks, portfolio designs and walk-forward combinations. A reality check compares the best variant with the best of as many useless ones [@white2000], using a stationary bootstrap [@politis1994].
+
+## Experimental design
+
+Development covers 83 monthly signals from January 2017 to November 2023. The holdout covers 36 forward months from January 2024 to December 2026.
+
+Definitions and tests were written down and committed before each set of results. The commits are minutes apart on one day, so they document the order of work and are not independent proof of it. The factors' recent record was also public knowledge. The holdout guards against my own tuning, not against that.
+
+The holdout was first opened after its specification was fixed. It was then rerun twice, after corrections to returns that an outside check had found wrong. The definitions did not change, and no primary IC moved by more than 0.0002.
+
+## Dataset and preprocessing
+
+Membership is point-in-time, so each month uses the companies that were in the index on that day. Prices come from Alpaca and cover at least 99.98% of member-days in every year. Yahoo Finance was rejected as the main source because it lacks 21% of member-days in 2016, mostly for companies that later left the market.
+
+The vendor's adjusted prices were wrong on many corporate events. One spin-off appeared as a 78% loss. Returns on event days were recomputed from raw prices, and a second dataset was used to find remaining errors.
+
+## Baselines
+
+The baseline for long-only portfolios is an equal-weighted holding of every index member, with the same timing and costs. SPY is shown for reference, but it is weighted by company size, so comparing against it mixes signal and size effects.
+
+## Results
+
+| Mean IC | 2017–2023 | $t$ | 2024–2026 | $t$ |
+|:--|--:|--:|--:|--:|
+| Momentum | -0.003 | -0.17 | +0.023 | 0.87 |
+| Low volatility | 0.000 | -0.01 | -0.012 | -0.34 |
+| Reversal | +0.019 | 1.09 | -0.025 | -1.10 |
+
+**No signal is distinguishable from zero.** The smallest Holm-adjusted $p$-value is 0.84 in development and 0.83 in the holdout.
+
+![Mean monthly rank correlation with next-month returns, by period.](../../figures/equity-ic.svg){fig-alt="Mean information coefficients with 95% intervals for three signals in development and holdout. All six intervals include zero."}
+
+**Portfolios do not beat the baseline.** In development the equal-weighted universe returned 11.1% a year after costs with a Sharpe ratio of 0.56. The long-only momentum, low-volatility and reversal portfolios returned 9.5%, 8.9% and 7.1%. SPY returned 13.1%.
+
+**Costs matter most for reversal.** Its long-short portfolio trades 21 times its value a year. It is the only signal with a positive return before trading costs, and it breaks even at about 5 to 7 basis points per trade.
+
+![Long-short portfolios in development. Borrowing costs are included in both cases.](../../figures/equity-costs.svg){fig-alt="Mean annual long-short returns with no trading costs and with 10 basis points each way. Only reversal is positive before trading costs, and none is positive after them."}
+
+**Momentum's holdout return is not evidence of skill.** The long-only portfolio returned 22.2% a year against 13.3% for the universe, with twice the volatility. The monthly difference has $t=1.03$.
+
+### A null result can also come from a bug
+
+To check the code, the decile spreads were compared with Ken French's published factors [@french], which are built independently from more stocks. The correlation is 0.86 for momentum and 0.84 for reversal.
+
+### Longer history
+
+Seven years cannot settle the question, so I repeated it on French's portfolios of the largest US stocks from July 1963 to January 2017.
+
+| Monthly spread | Before costs | $t$ | Adjusted $p$ | After estimated costs | $t$ |
+|:--|--:|--:|--:|--:|--:|
+| Momentum | +0.58% | 2.44 | 0.045 | +0.41% | 1.72 |
+| Low volatility | -0.03% | -0.14 | 0.89 | -0.13% | -0.61 |
+| Reversal | +0.29% | 1.71 | 0.18 | -0.11% | -0.65 |
+
+Momentum is significant before costs, but these effects were discovered on data from these years. After momentum was published in 1993, its spread to January 2017 was +0.36% a month with $t=0.91$.
+
+![Running sum of monthly spreads between the top and bottom fifth, before costs.](../../figures/equity-history.svg){fig-alt="Cumulative monthly spreads from 1963 to 2026 for momentum, reversal and low volatility in the largest US stocks."}
+
+## Sensitivity analysis
+
+- **Multiple testing:** none of 31 robustness checks is significant after correction. The smallest adjusted $p$-value is 0.33.
+- **Reality check:** the best of 12 signal variants has $t=0.97$. The best of 12 useless ones would often do as well ($p=0.57$).
+- **Regimes:** momentum looked worse and reversal better in volatile markets. The same pattern was tested on 1963–2017 and was not significant.
+- **Walk-forward selection:** picking the past winner gave a later IC of -0.043, below the -0.012 of equal weights.
+- **Failures:** assuming a 50% loss instead of 100% changes no annual return by more than 0.2 points.
+
+## Limitations
+
+- The sample covers one country, large companies and few market regimes.
+- Costs do not vary with the stock, the size of the trade or market stress.
+- Index membership comes from a public reconstruction, not from S&P.
+- The free data has no point-in-time sectors, so results are not sector-neutral.
+- Some 2010–2016 companies are missing from the supplementary stock-level test.
+
+## Conclusions
+
+For large US stocks since 2017, these signals show no reliable value, and simple costs remove what little appears. That is a statement about this sample and not proof that the effects are gone. The useful lessons are practical ones. Clean corporate-event data matters more than the choice of signal, and the best signal in development was the worst out of sample.
+
+## Reproducibility
+
+```bash
+git clone https://github.com/ashishdastro/equity-factor-research
+cd equity-factor-research && pip install -e ".[dev]"
+pytest
+```
+
+The [notebook](https://github.com/ashishdastro/equity-factor-research/blob/main/notebooks/main_results.ipynb) recomputes the main results without price data. Rebuilding from raw prices needs a free Alpaca key. A [PDF report](https://github.com/ashishdastro/equity-factor-research/blob/main/report/factor_research_report.pdf) gives the full set of tests.
+
+## References
+
+::: {#refs}
+:::

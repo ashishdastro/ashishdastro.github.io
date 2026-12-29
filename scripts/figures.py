@@ -107,6 +107,54 @@ def regimes():
     save(fig, "regime-sharpe")
 
 
+def penalty():
+    order = [0, 0.3, 1, 3, 10, 30]
+    fig, axes = plt.subplots(1, 3, figsize=(6.9, 3.4), sharey=True)
+    for ax, a in zip(axes, ("SPY", "QQQ", "BTC")):
+        d = pd.read_csv(DATA / f"regime_sensitivity_{a}.csv")
+        base = d.sharpe[0]
+        d = d[(d.cost_bps == 5) & (d.delay == 1)].set_index("model").loc[[f"jump {p:g}" for p in order]]
+        x = np.arange(len(order))
+        ax.axhline(0, color=SOFT, lw=1.5, ls=(0, (6, 4)), zorder=1)
+        ax.vlines(x, d.gain_low, d.gain_high, color=[ACCENT if p == 1 else GREY for p in order], lw=2)
+        ax.scatter(x, d.sharpe - base, s=70, c=[ACCENT if p == 1 else GREY for p in order], edgecolors=PAPER, linewidths=1.5, zorder=3)
+        ax.set_xticks(x, [f"{p:g}" for p in order]); ax.set_title(a, fontsize=12, loc="left", color=INK)
+        ax.yaxis.grid(True, color=RULE, lw=0.8); ax.set_axisbelow(True)
+    axes[0].set_ylabel("Sharpe minus buy-and-hold"); axes[1].set_xlabel("Switching penalty")
+    fig.tight_layout(w_pad=1)
+    save(fig, "regime-penalty")
+
+
+def costs():
+    d = pd.read_csv(DATA / "equity_costs.csv", index_col=0)
+    y, names = [], []
+    fig, ax = plt.subplots(figsize=(5.9, 3.2))
+    for i, (k, n) in enumerate((("momentum", "Momentum"), ("low_volatility", "Low volatility"), ("reversal", "Reversal"), ("combination", "Combination"))):
+        r = d.loc[f"{k} | long_short | equal"] * 100
+        ax.plot([r["0 bps"], r["base"]], [3 - i] * 2, color=RULE, lw=3, zorder=1)
+        ax.plot(r["0 bps"], 3 - i, "o", ms=9, color=GREY, mec=PAPER, mew=1.5, label="No trading costs" if i == 0 else None)
+        ax.plot(r["base"], 3 - i, "o", ms=9, color=ACCENT, mec=PAPER, mew=1.5, label="10 bps each way" if i == 0 else None)
+        y.append(3 - i); names.append(n)
+    ax.axvline(0, color=SOFT, lw=1.5, ls=(0, (6, 4)), zorder=0)
+    ax.set_yticks(y, names); ax.tick_params(axis="y", length=0, labelcolor=INK); ax.spines["left"].set_visible(False)
+    ax.set(xlabel="Mean annual return of the long-short portfolio, %", ylim=(-0.5, 3.5)); ax.xaxis.grid(True, color=RULE, lw=0.8); ax.set_axisbelow(True)
+    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=2, handletextpad=0.2)
+    save(fig, "equity-costs")
+
+
+def history():
+    d = pd.read_csv(DATA / "equity_french_spreads.csv", index_col=0).loc["1963-07":]
+    x = [int(m[:4]) + (int(m[5:]) - 1) / 12 for m in d.index]
+    c = d.cumsum() * 100
+    fig, ax = plt.subplots(figsize=(6.3, 3.7))
+    for k, n, col in (("momentum", "Momentum", ACCENT), ("reversal", "Reversal", INK), ("low_volatility", "Low volatility", GREY)):
+        ax.plot(x, c[k], color=col, lw=1.8)
+        ax.annotate(n, (x[-1], c[k].iloc[-1]), (6, 0), textcoords="offset points", va="center")
+    ax.axhline(0, color=SOFT, lw=1); ax.set(ylabel="Running sum of monthly spreads, %", xlim=(1963, 2027))
+    ax.yaxis.grid(True, color=RULE, lw=0.8); ax.set_axisbelow(True)
+    save(fig, "equity-history")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    card(); pricing(); hermite(); equity(); regimes()
+    card(); pricing(); hermite(); equity(); regimes(); penalty(); costs(); history()

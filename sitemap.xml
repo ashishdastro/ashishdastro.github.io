@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://ashishdastro.github.io/research/index.html</loc>
-    <lastmod>2026-12-29T22:40:33.919Z</lastmod>
+    <loc>https://ashishdastro.github.io/research/market-regimes/index.html</loc>
+    <lastmod>2026-12-29T22:49:11.452Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ashishdastro.github.io/research/equity-factors/index.html</loc>
+    <lastmod>2026-12-29T22:49:24.359Z</lastmod>
   </url>
   <url>
     <loc>https://ashishdastro.github.io/index.html</loc>
-    <lastmod>2026-12-29T22:40:33.918Z</lastmod>
+    <lastmod>2026-12-29T22:48:49.892Z</lastmod>
   </url>
   <url>
     <loc>https://ashishdastro.github.io/about.html</loc>
@@ -15,5 +19,9 @@
   <url>
     <loc>https://ashishdastro.github.io/research/derivatives-pricing/index.html</loc>
     <lastmod>2026-12-29T21:17:10.758Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ashishdastro.github.io/research/index.html</loc>
+    <lastmod>2026-12-29T22:48:49.893Z</lastmod>
   </url>
 </urlset>
