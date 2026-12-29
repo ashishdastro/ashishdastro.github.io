@@ -10,7 +10,7 @@ Market data poses a related problem: weak signals, many plausible explanations, 
 ## Experience
 
 | Years | Role |
-|:--|:--|
+|:----|:----------------|
 | 2026 to present | Applied Scientist, Wearable Technologies. Low-latency models on edge devices for video fall detection and door-crossing detection. |
 | 2023 to 2026 | Applied Data Scientist III, WebstaurantStore. Forecasts of marketing attribution 3 to 6 months ahead with lag-corrected regression, and trend detection on search queries. |
 | 2022 to 2023 | Senior Machine Learning Engineer, Wearable Technologies. Fall detection from wrist-sensor time series, with deterministic inference in C and a model under 20 KB. |
@@ -25,4 +25,6 @@ Market data poses a related problem: weak signals, many plausible explanations, 
 - Kaggle, *Predicting Optimal Fertilizers*: 33rd of 2,648 teams (top 1.25%). [Profile](https://www.kaggle.com/dastro64sq/competitions)
 - Chess: USCF Class A, rated 1911
 
-Contact: [ashish.mishra231@gmail.com](mailto:ashish.mishra231@gmail.com)
+## Contact
+
+[ashish.mishra231@gmail.com](mailto:ashish.mishra231@gmail.com) · [Resume (PDF)](Resume_Ashish_Mishra.pdf) · [Google Scholar](https://scholar.google.com/citations?user=OjJ7OEIAAAAJ&hl=en)
