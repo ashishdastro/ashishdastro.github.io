@@ -1,7 +1,7 @@
 name: Publish
 on:
   push:
-    branches: [main]
+    branches: [main, quant-research-redesign]
   pull_request:
   workflow_dispatch:
 permissions:
