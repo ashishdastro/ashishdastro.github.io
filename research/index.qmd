@@ -1,11 +1,11 @@
 ---
 title: "Research"
-description: "Studies in systematic trading, computational finance and regime modeling, each with public code."
+description: "Studies in systematic trading, computational finance, regime modeling and stochastic simulation."
 page-layout: full
 ---
 
 ::: {.standfirst}
-Each study starts from a question that the data could answer either way. Code and results are public, and null results are reported as such.
+Each study starts from a question that the data could answer either way. The market studies have public code and results, and null results are reported as such.
 :::
 
 :::: {.study}
@@ -71,5 +71,24 @@ Findings
 
 Main limitation
 :   The switching penalty was fixed at one value and not tuned, so sensitivity to it is still to be reported.
+:::
+::::
+
+:::: {.study}
+::: {.words}
+## Photon transport and orbit inference for exoplanets
+
+[Stochastic simulation. Ph.D. thesis, University of Toledo, 2022.]{.meta}
+
+[Can the orbit of an exoplanet be recovered from faint, noisy measurements of scattered light?]{.question}
+
+[Thesis (OhioLINK)](http://rave.ohiolink.edu/etdc/view?acc_num=toledo1659614143648134)
+:::
+::: {.words}
+Methods
+:   Monte Carlo simulation of stochastic photon transport, Bayesian inference, Markov chain Monte Carlo
+
+Findings
+:   A simulator of photon transport in exoplanet atmospheres, and a sampler for the posterior of the orbital parameters. The sampler recovered the parameters within one standard deviation at a signal-to-noise ratio of 1.5.
 :::
 ::::

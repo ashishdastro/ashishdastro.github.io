@@ -58,3 +58,20 @@ A statistical jump model penalizes changes of state. It switches 42% to 59% less
 ![Walk-forward results after 5 bps costs and a one-day delay. Block-bootstrap intervals.](figures/regime-sharpe.svg){fig-alt="Sharpe ratio minus buy-and-hold, with 95% intervals, for the jump model and the hidden Markov model on SPY, QQQ and Bitcoin."}
 :::
 ::::
+
+:::: {.study}
+::: {.words}
+### Photon transport and orbit inference for exoplanets
+
+[Can the orbit of an exoplanet be recovered from faint, noisy measurements of scattered light?]{.question}
+
+[Thesis (OhioLINK)](http://rave.ohiolink.edu/etdc/view?acc_num=toledo1659614143648134)
+:::
+::: {.words}
+Methods
+:   Monte Carlo simulation of stochastic photon transport, Bayesian inference, Markov chain Monte Carlo
+
+Findings
+:   A simulator of photon transport in exoplanet atmospheres, and a sampler for the posterior of the orbital parameters. The sampler recovered the parameters within one standard deviation at a signal-to-noise ratio of 1.5.
+:::
+::::
